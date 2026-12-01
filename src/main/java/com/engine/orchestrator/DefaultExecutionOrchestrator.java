@@ -4,6 +4,9 @@ import com.engine.model.*;
 
 import com.engine.registry.ToolRegistry;
 import com.engine.scheduler.ExecutionScheduler;
+
+import java.util.Optional;
+
 import com.engine.executor.ToolExecutor;
 import com.engine.result.ResultManager;
 public final class DefaultExecutionOrchestrator implements ExecutionOrchestrator {
@@ -15,5 +18,21 @@ public final class DefaultExecutionOrchestrator implements ExecutionOrchestrator
     public DefaultExecutionOrchestrator(ToolRegistry registry, ExecutionScheduler scheduler, ToolExecutor executor, ResultManager results) {
         this.registry = registry; this.scheduler = scheduler; this.executor = executor; this.results = results;
     }
-    public ExecutionHandle submit(ExecutionRequest request) { throw new UnsupportedOperationException("TODO: coordinate execution lifecycle"); }
+
+
+    public ExecutionHandle submit(ExecutionRequest request) { 
+        
+        if(request.id() == null) { throw new IllegalArgumentException("ExecutionRequest must have a UUID"); }
+        ExecutionHandle handle = results.create(request);
+        Optional<Tool> tool = this.registry.resolve(request.toolId());
+        if(tool.isEmpty()){
+            var failure = new ExecutionResult(request.id(), 
+            ExecutionStatus.FAILED,
+            null, 
+            new IllegalArgumentException("Unknown tool: " + request.toolId()));
+            results.complete(failure); 
+            return handle;  
+        }
+        // If the tool exists, continue to scheduling.    
+
 }
