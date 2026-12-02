@@ -33,6 +33,23 @@ public final class DefaultExecutionOrchestrator implements ExecutionOrchestrator
             results.complete(failure); 
             return handle;  
         }
-        // If the tool exists, continue to scheduling.    
+        // If the tool exists, continue to scheduling.
 
+        var context = new ExecutionContext(request, tool.get());
+
+
+        results.update(request.id(), ExecutionStatus.QUEUED);
+
+        scheduler.schedule(()-> {
+            results.update(request.id(), ExecutionStatus.RUNNING);
+                return executor.invoke(context);
+        }).whenComplete((result, error) -> {
+            if (error == null) {
+                results.complete(result); 
+                return;
+            }
+        });
+
+
+}
 }
