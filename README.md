@@ -4,6 +4,17 @@ Minimal Java 21 / Maven scaffold for five in-process services. No external depen
 ## Build
 `mvn clean package` (requires Maven and JDK 21+).
 
+## Components and responsibilities
+
+| Component | Responsibility |
+| --- | --- |
+| `ToolExecutionEngine` | Wires the components and exposes tool registration and execution submission. |
+| Tool registry | Registers tools by ID and resolves them for execution. |
+| Execution orchestrator | Coordinates the request lifecycle from tool resolution and scheduling through result completion. |
+| Execution scheduler | Admits and queues requests, limits concurrent execution, and rejects excess work. |
+| Tool executor | Invokes the resolved tool asynchronously and captures its output or failure. |
+| Result manager | Tracks execution state and completes the caller's result handle. |
+
 ## Implementation order
 1. Registry: ConcurrentHashMap, duplicate registration policy.
 2. Executor: virtual-thread ExecutorService for I/O-bound tools; define shutdown ownership.
